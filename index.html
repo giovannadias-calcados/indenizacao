@@ -108,6 +108,24 @@
       </section>
 
       <section>
+        <h2>5. Como prefere receber a indenização</h2>
+        <div class="radios" id="forma">
+          <label><input type="radio" name="forma" value="Depósito"> Depósito na conta da empresa</label>
+          <label><input type="radio" name="forma" value="Abatimento em boleto"> Abatimento em boleto</label>
+        </div>
+        <div id="dados-banco" class="oculto">
+          <div class="grade">
+            <div><label for="pix">Chave Pix da empresa</label><input id="pix" autocomplete="off" placeholder="CNPJ, e-mail, telefone ou chave aleatória"></div>
+            <div><label for="banco">Banco</label><input id="banco" autocomplete="off"></div>
+            <div><label for="agencia">Agência</label><input id="agencia" inputmode="numeric" autocomplete="off"></div>
+            <div><label for="conta">Conta (com dígito)</label><input id="conta" autocomplete="off"></div>
+          </div>
+          <p class="dica">Informe a chave Pix ou o banco, a agência e a conta. O pagamento é feito só na conta do mesmo CNPJ da nota fiscal de compra; conta de outro CNPJ ou de pessoa física não é aceita.</p>
+          <label class="consent"><input id="mesmoCnpj" type="checkbox"><span>A chave Pix e a conta são do CNPJ da loja informado acima.</span></label>
+        </div>
+      </section>
+
+      <section>
         <label class="consent"><input id="consentimento" type="checkbox">
           <span>Autorizo a Giovanna Dias a usar estes dados e fotos para analisar e tratar a indenização.</span></label>
         <p class="dica">Importante: não descarte o produto até o fim do processo. Podemos pedir novas fotos.</p>
@@ -182,6 +200,10 @@
   });
 
   // Prazo: só avisa. Quem decide a recusa é a equipe.
+  // Dados bancários só aparecem para depósito (Regulamento P7, 24/11/2026).
+  document.querySelectorAll('input[name=forma]').forEach(function (r) {
+    r.addEventListener('change', function () { $('dados-banco').classList.toggle('oculto', r.value !== 'Depósito' || !r.checked); });
+  });
   $('dataNf').addEventListener('change', function () {
     var aviso = $('aviso-prazo');
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(this.value);
@@ -301,6 +323,11 @@
       }),
       fotos: fotos.map(function (f) { return {tipo: f.tipo, dados: f.dados, nome: f.nome}; }),
       consentimento: $('consentimento').checked,
+      pagamento: (function () {
+        var f = document.querySelector('input[name=forma]:checked');
+        return {forma: f ? f.value : '', pix: $('pix').value, banco: $('banco').value, agencia: $('agencia').value,
+          conta: $('conta').value, mesmoCnpj: $('mesmoCnpj').checked};
+      })(),
       site: $('site').value,
     };
   }
